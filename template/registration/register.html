@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Registrar-se</title>
+    <style>
+        body { font-family: sans-serif; display: grid; place-items: center; min-height: 50vh; }
+        form { border: 1px solid #ccc; padding: 20px; border-radius: 8px; width: 360px; }
+        input { display: block; margin-bottom: 10px; width: 100%; }
+        .actions { margin-top: 12px; display: flex; gap: 8px; }
+    </style>
+    </head>
+<body>
+    <h2>Criar conta</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Registrar</button>
+            <a href="{% url 'login' %}">Já tenho conta</a>
+        </div>
+    </form>
+</body>
+</html>
+

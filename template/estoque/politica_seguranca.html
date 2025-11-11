@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Política de Segurança</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: auto; }
+        h1 { color: #333; }
+        h2 { color: #555; }
+        p { color: #666; }
+    </style>
+    </head>
+<body>
+    <h1>Política de Segurança</h1>
+
+    <h2>1. Coleta de Dados</h2>
+    <p>Coletamos apenas dados essenciais para a operação, como CNPJ de clientes e dados de login de funcionários. Dados de pagamento (cartão de crédito) não são armazenados em nossos servidores.</p>
+
+    <h2>2. Transmissão Segura (HTTPS)</h2>
+    <p>Para proteger nossos usuários, implementamos criptografia TLS (HTTPS) nas páginas que lidam com dados sensíveis, incluindo:</p>
+    <ul>
+        <li>Página de Login</li>
+        <li>Página de Registro de Venda</li>
+        <li>Páginas de Cadastro</li>
+    </ul>
+    <p>Páginas de consulta pública, como a lista de produtos, podem ser servidas via HTTP em ambiente de desenvolvimento conforme política seletiva.</p>
+
+    <h2>3. Controle de Acesso</h2>
+    <p>O sistema possui dois níveis de acesso: Vendedor e Administrador. Administradores têm acesso a relatórios e cadastro de funcionários; Vendedores possuem acesso restrito ao registro de vendas e clientes.</p>
+
+    <hr>
+    <a href="{% url 'lista_estoque' %}">Voltar ao Estoque</a>
+</body>
+</html>
+

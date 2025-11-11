@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registrar Venda</title>
+    <style>
+        body { font-family: sans-serif; margin: 24px; }
+        form { max-width: 480px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
+        label { display: block; margin-top: 8px; }
+        input, select { width: 100%; padding: 8px; margin-top: 4px; }
+        .actions { margin-top: 16px; display: flex; gap: 8px; }
+        .msg { margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Registrar Venda</h1>
+
+    {% if messages %}
+      <div class="msg">
+        {% for message in messages %}
+          <div>{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Confirmar Venda</button>
+            <a href="{% url 'lista_estoque' %}">Cancelar</a>
+        </div>
+    </form>
+</body>
+</html>
+
