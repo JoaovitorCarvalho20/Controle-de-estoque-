@@ -4,7 +4,7 @@
     --surface: #ffffff;
     --surface-muted: #f2f4f8;
     --text-primary: #1b1b1b;
-    --text-secondary: #4b5563;
+    --text-secondary: #1111;
     --text-muted: #6b7280;
     --primary: #1f6feb;
     --primary-soft: rgba(31, 111, 235, 0.12);
@@ -540,3 +540,30 @@ tbody tr:hover {
     }
 }
 
+/* === Ajuste de contraste para inputs (modo claro) === */
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="email"],
+input[type="date"],
+select,
+textarea {
+    background: #f0f0f0; /* cor de fundo mais escura que o branco puro */
+    color: #111; /* texto bem escuro para contraste */
+    border: 1px solid #555; /* borda escura pra destacar o campo */
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    background: #fff; /* clareia um pouco quando selecionado */
+    border-color: #1f6feb; /* mantém o destaque azul padrão */
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.2);
+    color: #000;
+}
+
+/* Ajuste extra: placeholder com mais contraste */
+::placeholder {
+    color: #555;
+    opacity: 1;
+}
