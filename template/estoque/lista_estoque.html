@@ -1,68 +1,69 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Meu Estoque</title>
-    <style>
-        body { font-family: sans-serif; padding: 20px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #ddd; padding: 8px; }
-        th { background-color: #f2f2f2; }
-    </style>
-</head>
-<body>
-    <h1>Controle de Estoque</h1>
-    <p>Usuário logado: <strong>{{ user.username }}</strong></p>
-    <hr>
+{% extends "base.html" %}
 
-    <form method="get" style="margin-bottom:12px;">
-        <input type="text" name="q" placeholder="Buscar produto..." value="{{ q }}" />
-        <button type="submit">Buscar</button>
-    </form>
+{% block title %}Estoque · Controle de Estoque{% endblock %}
 
-    <hr>
+{% block content %}
+    <header class="page-header">
+        <div class="page-header__top">
+            <div>
+                <h1 class="page-title">Controle de Estoque</h1>
+                <p class="page-subtitle">Bem-vindo, <strong>{{ user.get_full_name|default:user.username }}</strong>. Acompanhe o giro e disponibilidade dos itens em tempo real.</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn" href="{% url 'registrar_venda' %}">Registrar venda</a>
+                {% if user.is_staff %}
+                <a class="btn btn-secondary" href="{% url 'criar_produto' %}">Novo produto</a>
+                <a class="btn btn-secondary" href="{% url 'relatorio_vendas' %}">Relatório</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Produto</th>
-                <th>Quantidade</th>
-                <th>Preço de Custo</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for produto in lista_de_produtos %}
-                <tr>
-                    <td>{{ produto.nome }}</td>
-                    <td>{{ produto.quantidade }}</td>
-                    <td>R$ {{ produto.preco_custo }}</td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="3">Nenhum produto cadastrado.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <section class="card">
+        <form class="search-bar" method="get">
+            <input type="text" name="q" placeholder="Buscar produto..." value="{{ q }}" aria-label="Buscar produto">
+            <button class="btn" type="submit">Buscar</button>
+            {% if q %}
+                <a class="btn btn-muted" href="{% url 'lista_estoque' %}">Limpar</a>
+            {% endif %}
+        </form>
 
-    <br>
-    {% if user.is_staff %}
-      <a href="{% url 'criar_produto' %}">Adicionar Novo Produto</a>
-      |
-      <a href="{% url 'relatorio_vendas' %}">Relatório de Vendas</a>
-      |
-    {% endif %}
-    <a href="{% url 'registrar_venda' %}">Registrar Venda</a>
-    <br>
-    <form method="post" action="/contas/logout/" style="display:inline;">
-        {% csrf_token %}
-        <button type="submit">Sair (Logout)</button>
-    </form>
+        <div class="table-meta">
+            <span class="muted">
+                {% if q %}
+                    Resultados para <strong>"{{ q }}"</strong> — {{ lista_de_produtos|length }} item{% if lista_de_produtos|length != 1 %}s{% endif %}.
+                {% else %}
+                    Total de itens cadastrados: {{ lista_de_produtos|length }}.
+                {% endif %}
+            </span>
+            <a class="back-link" href="{% url 'politica_seguranca' %}">🔒 Ver política de segurança</a>
+        </div>
 
-    <hr>
-    <footer>
-        <a href="{% url 'politica_seguranca' %}">Ver Política de Segurança</a>
-    </footer>
-
-</body>
-</html>
+        {% if lista_de_produtos %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Quantidade</th>
+                            <th>Preço de custo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in lista_de_produtos %}
+                            <tr>
+                                <td>{{ produto.nome }}</td>
+                                <td>{{ produto.quantidade }}</td>
+                                <td>R$ {{ produto.preco_custo }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Nenhum produto encontrado. Cadastre o primeiro item para começar a acompanhar o estoque.
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

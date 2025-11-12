@@ -68,11 +68,18 @@ def _is_admin(user):
 @login_required
 @user_passes_test(_is_admin)
 def relatorio_vendas(request):
-    vendas = Venda.objects.select_related('produto').order_by('-criado_em')
+    vendas = (
+        Venda.objects.select_related('produto')
+        .annotate(
+            subtotal=ExpressionWrapper(
+                F('quantidade') * F('preco_unitario'),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            )
+        )
+        .order_by('-criado_em')
+    )
     total_itens = vendas.aggregate(total=Sum('quantidade'))['total'] or 0
-    total_valor = vendas.annotate(
-        subtotal=ExpressionWrapper(F('quantidade') * F('preco_unitario'), output_field=DecimalField(max_digits=12, decimal_places=2))
-    ).aggregate(total=Sum('subtotal'))['total'] or 0
+    total_valor = vendas.aggregate(total=Sum('subtotal'))['total'] or 0
 
     contexto = {
         'vendas': vendas,

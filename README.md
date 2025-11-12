@@ -15,6 +15,40 @@ Este projeto implementa:
 - App de negócio: `estoque`
 - Templates: pasta `template/` configurada em `core/settings.py`
 
+### Guia rápido (rodar localmente)
+1. Pré-requisitos:
+   - Python 3.11 (`python --version`)
+   - OpenSSL disponível (`openssl version`; se faltar, instale via `winget install -e --id ShiningLight.OpenSSL.Light`)
+   - (Opcional) Git para clonar o repositório.
+2. Clonar o projeto e entrar na pasta:
+   ```
+   git clone https://github.com/<seu-usuario>/Controle-de-estoque-.git
+   cd Controle-de-estoque-
+   ```
+3. (Opcional, mas recomendado) Criar ambiente virtual e ativar:
+   ```
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
+4. Instalar dependências principais:
+   ```
+   python -m pip install "django>=5,<6" uvicorn
+   ```
+5. Aplicar migrações e criar superusuário (opcional):
+   ```
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+6. Gerar certificados de desenvolvimento (ver seção "Certificados locais (OpenSSL)" abaixo).
+7. Confiar na CA local (Windows/Chrome/Edge com `certutil`, Firefox via configurações).
+8. Subir servidores:
+   - HTTP (rotas gerais): `python manage.py runserver 8000`
+   - HTTPS (rotas sensíveis): `python -m uvicorn core.asgi:application --host 0.0.0.0 --port 8443 --ssl-keyfile certs/server.key --ssl-certfile certs/server.crt`
+9. Acessar:
+   - `http://127.0.0.1:8000/estoque/` (HTTP)
+   - `https://127.0.0.1:8443/contas/login/` e `https://127.0.0.1:8443/estoque/vender/` (HTTPS)
+10. Encerrar os servidores fechando os terminais ou executando `Get-Process python | Stop-Process`.
+
 
 ### Modelos (estoque/models.py)
 - `Produto`: `nome`, `quantidade`, `preco_custo`, `fornecedor`, `tipo_produto`, `data_validade`
@@ -101,25 +135,62 @@ python manage.py migrate
   - Removido redireciono global (páginas não sensíveis ficam em HTTP no dev).
 
 
-### Certificados locais (sem OpenSSL)
-Geramos certificados com Python `cryptography`:
-- Script: `generate_certs.py`
-- Saída em `certs/`:
-  - `ca.key`, `ca.pem` (Autoridade Certificadora local)
-  - `server.key`, `server.crt` (SAN para `localhost` e `127.0.0.1`), assinados pela CA
+### Certificados locais (OpenSSL)
+Utilize o OpenSSL para criar uma CA de desenvolvimento e assinar o certificado do servidor:
 
-Instalar dependência e gerar:
+1. Crie (ou garanta que exista) a pasta `certs/` na raiz do projeto e dentro dela um arquivo `openssl.cnf` com SAN para `localhost`:
+   ```
+   [ req ]
+   default_bits        = 2048
+   distinguished_name  = req_distinguished_name
+   req_extensions      = v3_req
+   prompt              = no
+
+   [ req_distinguished_name ]
+   C  = BR
+   ST = SP
+   L  = SaoPaulo
+   O  = ControleEstoque
+   OU = Dev
+   CN = localhost
+
+   [ v3_req ]
+   keyUsage         = critical, digitalSignature, keyEncipherment
+   extendedKeyUsage = serverAuth
+   subjectAltName   = @alt_names
+
+   [ alt_names ]
+   DNS.1 = localhost
+   IP.1  = 127.0.0.1
+   ```
+
+2. Gere a CA local:
+   ```
+   openssl genrsa -out certs/ca.key 4096
+   openssl req -x509 -new -nodes -key certs/ca.key -sha256 -days 3650 ^
+     -out certs/ca.pem -subj "/C=BR/ST=SP/L=SaoPaulo/O=ControleEstoque/OU=CA/CN=ControleEstoqueCA"
+   ```
+
+3. Gere a chave do servidor e o CSR:
+   ```
+   openssl genrsa -out certs/server.key 2048
+   openssl req -new -key certs/server.key -out certs/server.csr -config certs/openssl.cnf
+   ```
+
+4. Assine o certificado:
+   ```
+   openssl x509 -req -in certs/server.csr -CA certs/ca.pem -CAkey certs/ca.key -CAcreateserial ^
+     -out certs/server.crt -days 825 -sha256 -extfile certs/openssl.cnf -extensions v3_req
+   ```
+
+Os arquivos finais utilizados pelo servidor são `certs/server.key` e `certs/server.crt`. Você pode apagar `server.csr`, `ca.srl` e `certs/openssl.cnf` após a emissão se preferir.
+
+Para confiar na CA local no Windows (Chrome/Edge):
 ```
-pip install cryptography
-python generate_certs.py
+certutil -addstore -user Root "C:\Users\joaov\OneDrive\Documentos\GitHub\Controle-de-estoque-\certs\ca.pem"
 ```
 
-Confiar na CA (Windows → Chrome/Edge):
-```
-certutil -addstore -user Root "C:\Users\joao.carvalho\Desktop\Gerenciamento de estoque\certs\ca.pem"
-```
-
-No Firefox, importe `ca.pem` em Configurações → Privacidade e Segurança → Certificados → Ver certificados → Autoridades.
+No Firefox: Configurações → Privacidade e Segurança → Certificados → Ver certificados → Autoridades → Importar `ca.pem`.
 
 
 ### Servidores em desenvolvimento
@@ -160,10 +231,10 @@ uvicorn core.asgi:application --host 0.0.0.0 --port 8443 --ssl-keyfile certs/ser
 
 ### Ferramentas e bibliotecas
 - Django 5.2.x
-- Python `cryptography` (x509/RSA)
 - Uvicorn (ASGI) para HTTPS local
+- OpenSSL (CLI) para emitir certificados de desenvolvimento
 - `certutil` (Windows) para importar a CA
-- (Opcional) OpenSSL/Chocolatey, caso prefira gerar certificados com OpenSSL
+- (Opcional) WSL/Git Bash, caso prefira executar os comandos OpenSSL fora do PowerShell
 
 
 ### Observações finais

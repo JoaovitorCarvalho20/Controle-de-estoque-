@@ -1,36 +1,72 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Política de Segurança</title>
-    <style>
-        body { font-family: sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: auto; }
-        h1 { color: #333; }
-        h2 { color: #555; }
-        p { color: #666; }
-    </style>
-    </head>
-<body>
-    <h1>Política de Segurança</h1>
+{% extends "base.html" %}
+{% load static %}
 
-    <h2>1. Coleta de Dados</h2>
-    <p>Coletamos apenas dados essenciais para a operação, como CNPJ de clientes e dados de login de funcionários. Dados de pagamento (cartão de crédito) não são armazenados em nossos servidores.</p>
+{% block title %}Política de Segurança · Controle de Estoque{% endblock %}
 
-    <h2>2. Transmissão Segura (HTTPS)</h2>
-    <p>Para proteger nossos usuários, implementamos criptografia TLS (HTTPS) nas páginas que lidam com dados sensíveis, incluindo:</p>
-    <ul>
-        <li>Página de Login</li>
-        <li>Página de Registro de Venda</li>
-        <li>Páginas de Cadastro</li>
-    </ul>
-    <p>Páginas de consulta pública, como a lista de produtos, podem ser servidas via HTTP em ambiente de desenvolvimento conforme política seletiva.</p>
+{% block content %}
+    <section class="card">
+        <span class="tag">Última atualização · Novembro/2025</span>
+        <h1 class="page-title">Política de Segurança</h1>
+        <p>Esta página resume os controles técnicos e processuais adotados pelo sistema de gerenciamento de estoque. Utilize-a como referência ao revisar o ambiente de desenvolvimento, realizar auditorias internas ou orientar novos colaboradores.</p>
+        <a class="cta" href="{% static 'docs/politicas-de-seguranca.pdf' %}" download>
+            📄 Baixar versão em PDF
+        </a>
+    </section>
 
-    <h2>3. Controle de Acesso</h2>
-    <p>O sistema possui dois níveis de acesso: Vendedor e Administrador. Administradores têm acesso a relatórios e cadastro de funcionários; Vendedores possuem acesso restrito ao registro de vendas e clientes.</p>
+    <section class="card">
+        <h2>1. Governança e Ciclo de Dados</h2>
+        <ul>
+            <li>Coletamos apenas os dados indispensáveis: credenciais de usuários, cadastro de clientes (incluindo CNPJ) e estoque de produtos.</li>
+            <li>Informações de pagamento ou dados sensíveis além do escopo operacional não são armazenados.</li>
+            <li>Backups do banco SQLite devem ser criptografados antes de deixar o ambiente de desenvolvimento.</li>
+        </ul>
+    </section>
 
-    <hr>
-    <a href="{% url 'lista_estoque' %}">Voltar ao Estoque</a>
-</body>
-</html>
+    <section class="card">
+        <h2>2. Criptografia e TLS seletivo</h2>
+        <p>Em desenvolvimento utilizamos duas frentes:</p>
+        <ul>
+            <li><strong>HTTP (porta 8000)</strong> com <code>python manage.py runserver</code> para rotas de consulta e fluxo geral de trabalho.</li>
+            <li><strong>HTTPS (porta 8443)</strong> com <code>uvicorn core.asgi:application</code> para rotas críticas: login, registro de venda e cadastros sensíveis, conforme middleware <code>SelectiveSSLRedirectMiddleware</code>.</li>
+        </ul>
+        <p>O middleware força HTTPS apenas em <code>/contas/login/</code> e <code>/estoque/vender/</code>, mantendo a experiência leve nas demais páginas durante o desenvolvimento.</p>
+    </section>
+
+    <section class="card">
+        <h2>3. Certificados locais via OpenSSL</h2>
+        <p>Os certificados são emitidos localmente com OpenSSL, garantindo integridade e facilidade de renovação:</p>
+        <ol>
+            <li>Emitimos uma Autoridade Certificadora interna (<code>certs/ca.pem</code> + <code>certs/ca.key</code>).</li>
+            <li>Assinamos o certificado de servidor (<code>certs/server.crt</code>) com SANs para <code>localhost</code> e <code>127.0.0.1</code>.</li>
+            <li>Orientamos o time a confiar na CA com <code>certutil -addstore -user Root</code> (Windows/Chrome/Edge) ou via painel de certificados do Firefox.</li>
+        </ol>
+        <p>Os comandos completos estão descritos no <code>README.md</code> e devem ser reaplicados sempre que o par de chaves for comprometido ou alcançar o fim de vida útil.</p>
+    </section>
+
+    <section class="card">
+        <h2>4. Autenticação e Autorização</h2>
+        <ul>
+            <li>Login obrigatório para qualquer operação, via autenticação padrão do Django.</li>
+            <li>Perfis diferenciados:
+                <ul>
+                    <li><strong>Administrador</strong>: acesso a relatórios, cadastro de produtos e gestão de funcionários.</li>
+                    <li><strong>Vendedor</strong>: registro de vendas, clientes e consulta de estoque.</li>
+                </ul>
+            </li>
+            <li>Operações de escrita executadas dentro de transações atômicas para evitar inconsistências.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>5. Boas práticas adicionais</h2>
+        <ul>
+            <li>Rotas administrativas expostas apenas a usuários com <code>is_staff</code> ou <code>is_superuser</code>.</li>
+            <li>Mensagens de feedback de operações críticas (ex.: vendas) para garantir rastreabilidade.</li>
+            <li>Cookies marcados como não seguros apenas no ambiente de desenvolvimento; em produção devem ser configurados como <code>secure</code>.</li>
+            <li>Recomenda-se proxy reverso (Nginx/Traefik) com TLS público e cabeçalhos de segurança quando <code>DEBUG=False</code>.</li>
+        </ul>
+    </section>
+
+    <a class="back-link" href="{% url 'lista_estoque' %}">← Voltar ao Estoque</a>
+{% endblock %}
 

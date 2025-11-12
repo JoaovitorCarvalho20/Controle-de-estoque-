@@ -1,35 +1,42 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Registrar Venda</title>
-    <style>
-        body { font-family: sans-serif; margin: 24px; }
-        form { max-width: 480px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
-        label { display: block; margin-top: 8px; }
-        input, select { width: 100%; padding: 8px; margin-top: 4px; }
-        .actions { margin-top: 16px; display: flex; gap: 8px; }
-        .msg { margin-bottom: 12px; }
-    </style>
-</head>
-<body>
-    <h1>Registrar Venda</h1>
+{% extends "base.html" %}
 
-    {% if messages %}
-      <div class="msg">
-        {% for message in messages %}
-          <div>{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
+{% block title %}Registrar venda · Controle de Estoque{% endblock %}
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="actions">
-            <button type="submit">Confirmar Venda</button>
-            <a href="{% url 'lista_estoque' %}">Cancelar</a>
+{% block content %}
+    <header class="page-header">
+        <div class="page-header__top">
+            <div>
+                <h1 class="page-title">Registrar venda</h1>
+                <p class="page-subtitle">Informe o produto e a quantidade vendida. O estoque é atualizado automaticamente.</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-muted" href="{% url 'lista_estoque' %}">Voltar ao estoque</a>
+            </div>
         </div>
-    </form>
-</body>
-</html>
+    </header>
+
+    <section class="grid grid--two">
+        <article class="card stat-box">
+            <span>Como funciona</span>
+            <span class="stat-box__value">Atualização imediata</span>
+            <p class="muted">Ao confirmar, a quantidade vendida é abatida do estoque e o registro fica disponível no relatório.</p>
+        </article>
+        <article class="card stat-box">
+            <span>Boas práticas</span>
+            <span class="stat-box__value">Revise antes de enviar</span>
+            <p class="muted">Garanta que o produto e a quantidade estejam corretos. Em caso de erro, crie uma venda reversa ou ajuste manualmente o estoque.</p>
+        </article>
+    </section>
+
+    <section class="card form-card">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button class="btn" type="submit">Confirmar venda</button>
+                <a class="btn btn-muted" href="{% url 'lista_estoque' %}">Cancelar</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
 

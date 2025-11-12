@@ -1,53 +1,62 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Relatório de Vendas</title>
-    <style>
-        body { font-family: sans-serif; margin: 24px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background: #f7f7f7; }
-        .totais { margin-top: 16px; }
-    </style>
-    </head>
-<body>
-    <h1>Relatório de Vendas</h1>
-    <p>Apenas administradores podem ver esta página.</p>
+{% extends "base.html" %}
 
-    <table>
-        <thead>
-            <tr>
-                <th>Data</th>
-                <th>Produto</th>
-                <th>Qtd</th>
-                <th>Preço Unitário</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for venda in vendas %}
-                <tr>
-                    <td>{{ venda.criado_em|date:"d/m/Y H:i" }}</td>
-                    <td>{{ venda.produto.nome }}</td>
-                    <td>{{ venda.quantidade }}</td>
-                    <td>R$ {{ venda.preco_unitario }}</td>
-                    <td>R$ {{ venda.quantidade|floatformat:2|add:"0"|floatformat:0 }}{% if False %}{% endif %}</td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="5">Nenhuma venda registrada.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+{% block title %}Relatório de vendas · Controle de Estoque{% endblock %}
 
-    <div class="totais">
-        <p><strong>Total de itens vendidos:</strong> {{ total_itens }}</p>
-        <p><strong>Faturamento total:</strong> R$ {{ total_valor }}</p>
-    </div>
+{% block content %}
+    <header class="page-header">
+        <div class="page-header__top">
+            <div>
+                <h1 class="page-title">Relatório de vendas</h1>
+                <p class="page-subtitle">Visão consolidada das vendas registradas. Disponível somente para administradores.</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-muted" href="{% url 'lista_estoque' %}">Voltar ao estoque</a>
+            </div>
+        </div>
+    </header>
 
-    <p><a href="{% url 'lista_estoque' %}">Voltar</a></p>
-</body>
-</html>
+    <section class="grid grid--two">
+        <div class="card stat-box">
+            <span>Total de itens vendidos</span>
+            <span class="stat-box__value">{{ total_itens }}</span>
+        </div>
+        <div class="card stat-box">
+            <span>Faturamento bruto</span>
+            <span class="stat-box__value">R$ {{ total_valor|floatformat:2 }}</span>
+        </div>
+    </section>
+
+    <section class="card">
+        {% if vendas %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Produto</th>
+                            <th>Quantidade</th>
+                            <th>Preço unitário</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venda in vendas %}
+                            <tr>
+                                <td>{{ venda.criado_em|date:"d/m/Y H:i" }}</td>
+                                <td>{{ venda.produto.nome }}</td>
+                                <td>{{ venda.quantidade }}</td>
+                                <td>R$ {{ venda.preco_unitario|floatformat:2 }}</td>
+                                <td>R$ {{ venda.subtotal|floatformat:2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Nenhum registro de venda até o momento. Assim que novas vendas forem cadastradas, os detalhes aparecerão aqui.
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
 

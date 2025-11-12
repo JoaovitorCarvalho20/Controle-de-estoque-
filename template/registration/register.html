@@ -1,25 +1,26 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Registrar-se</title>
-    <style>
-        body { font-family: sans-serif; display: grid; place-items: center; min-height: 50vh; }
-        form { border: 1px solid #ccc; padding: 20px; border-radius: 8px; width: 360px; }
-        input { display: block; margin-bottom: 10px; width: 100%; }
-        .actions { margin-top: 12px; display: flex; gap: 8px; }
-    </style>
-    </head>
-<body>
-    <h2>Criar conta</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="actions">
-            <button type="submit">Registrar</button>
-            <a href="{% url 'login' %}">Já tenho conta</a>
-        </div>
-    </form>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Criar conta · Controle de Estoque{% endblock %}
+
+{% block content %}
+    <section class="card form-card form-card--center">
+        <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 8px;">Criar conta de vendedor</h1>
+        <p class="page-subtitle">Cadastre-se para registrar vendas e clientes. O acesso administrativo permanece restrito.</p>
+
+        {% if form.errors %}
+            <div class="alert alert-warning">
+                Verifique os campos destacados antes de continuar.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button class="btn" type="submit">Registrar</button>
+                <a class="btn btn-muted" href="{% url 'login' %}">Já tenho conta</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
 

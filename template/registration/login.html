@@ -1,30 +1,28 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Login</title>
-    <style>
-        body { font-family: sans-serif; display: grid; place-items: center; min-height: 50vh; }
-        form { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
-        input { display: block; margin-bottom: 10px; }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h2>Login do Sistema</h2>
+{% block title %}Entrar · Controle de Estoque{% endblock %}
 
-    {% if form.errors %}
-        <p style="color: red;">Seu usuário ou senha estão incorretos!</p>
-    {% endif %}
+{% block content %}
+    <section class="card form-card form-card--center">
+        <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 8px;">Acessar o sistema</h1>
+        <p class="page-subtitle">Use suas credenciais para acessar o ambiente protegido.</p>
 
-    <form method="post" action="{% url 'login' %}">
-        {% csrf_token %} {{ form.as_p }} <button type="submit">Entrar</button>
-    </form>
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
 
-    <p style="margin-top:12px;">
-        Ainda não tem conta?
-        <a href="{% url 'registrar_usuario' %}">Registrar-se</a>
-    </p>
-
-</body>
-</html>
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button class="btn" type="submit">Entrar</button>
+                <a class="btn btn-muted" href="{% url 'registrar_usuario' %}">Criar conta</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}
 
